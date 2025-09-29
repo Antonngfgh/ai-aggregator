@@ -36,9 +36,9 @@ async def main():
             response = await client.ask(prompt)
             print(f"✅ Ответ: {response}")
             
-            # Небольшая пауза между запросами
+            # пауза между запросами
             await asyncio.sleep(2)
-            
+                    
     except KeyboardInterrupt:
         print("\n Программа остановлена пользователем")
     except Exception as e:

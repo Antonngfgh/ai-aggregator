@@ -7,17 +7,15 @@ class GigaChatTokenManager:
     def __init__(self, auth_key: str):
         self.auth_key = auth_key
         self.access_token = None
-        self.token_expires_at = 0
+        self.token_t = 0
         
     def get_token(self) -> str:
-        """Получает актуальный токен, обновляя при необходимости"""
         # Если токен истек или его нет, обновляем
-        if not self.access_token or time.time() >= self.token_expires_at:
+        if not self.access_token or time.time() >= self.token_t:
             self._refresh_token()
         return self.access_token
     
     def _refresh_token(self):
-        """Обновляет токен через GigaChat OAuth API"""
         try:
             url = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
             headers = {
@@ -34,7 +32,7 @@ class GigaChatTokenManager:
             if response.status_code == 200:
                 result = response.json()
                 self.access_token = result['access_token']
-                self.token_expires_at = time.time() + 29 * 60  # 29 минут для надежности
+                self.token_t = time.time() + 29 * 60  # 29 минут для надежности
                 print("✅ Токен GigaChat успешно обновлен")
             else:
                 raise Exception(f"Ошибка получения токена: {response.status_code} - {response.text}")
@@ -43,9 +41,7 @@ class GigaChatTokenManager:
             print(f"❌ Ошибка обновления токена GigaChat: {e}")
             raise
 
-# Замените на ваш реальный Authorization Key
-GIGACHAT_AUTH_KEY = "MDE5OTkwMDgtZjYzYS03YWJmLWI5YjAtNDg5Y2MxMWRjYjExOmY0MTBiZjVjLTIzZTgtNDlkMC05MTk0LTdhMTBjYzJhOGM2Ng=="
-giga_chat_token_manager = GigaChatTokenManager(GIGACHAT_AUTH_KEY)
+giga_chat_token_manager = GigaChatTokenManager("MDE5OTkwMDgtZjYzYS03YWJmLWI5YjAtNDg5Y2MxMWRjYjExOmY0MTBiZjVjLTIzZTgtNDlkMC05MTk0LTdhMTBjYzJhOGM2Ng==")
 
 def get_gigachat_config() -> Dict[str, Any]:
     token = giga_chat_token_manager.get_token()
@@ -66,8 +62,6 @@ def get_gigachat_config() -> Dict[str, Any]:
                     'content': '{prompt}'
                 }
             ],
-            'temperature': 0.7,
-            'max_tokens': 1000,
             'stream': False
         },
         'token_manager': giga_chat_token_manager  # Добавляем менеджер токенов в конфиг
@@ -99,7 +93,7 @@ def get_deepseek_config() -> Dict[str, Any]:
     }
 
 def get_configs() -> List[Dict[str, Any]]:
-    """Возвращает список всех доступных конфигураций"""
+    #Возвращает список всех доступных конфигураций
     configs = []
     
     # Добавляем GigaChat
@@ -110,11 +104,12 @@ def get_configs() -> List[Dict[str, Any]]:
         print(f"⚠️ Не удалось настроить GigaChat: {e}")
         
     # Добавляем Deepseek
+    """
     try:
         configs.append(get_deepseek_config())
         print("✅ Deepseek настроен")
     except Exception as e:
         print(f"⚠️ Не удалось настроить Deepseek: {e}")
-    
+    """
     
     return configs

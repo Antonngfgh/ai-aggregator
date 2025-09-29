@@ -11,11 +11,12 @@ class AsyncAIAggregator:
         self.api_configs = api_configs
         self.timeout = timeout
         self.session = None
-        
+    
+    #создания асинхронного контекстного менеджера
     async def __aenter__(self):
         await self.create_session()
         return self
-        
+       
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         await self.close_session()
         
@@ -52,13 +53,7 @@ class AsyncAIAggregator:
             # Выполняем запрос
             connector = aiohttp.TCPConnector(ssl=False)
             async with aiohttp.ClientSession(connector=connector) as gigachat_session:
-                async with gigachat_session.post(
-                    config['url'], 
-                    json=prepared_data, 
-                    headers=headers,
-                    timeout=aiohttp.ClientTimeout(total=self.timeout)
-                ) as response:
-                    
+                async with gigachat_session.post(config['url'], json=prepared_data, headers=headers, timeout=aiohttp.ClientTimeout(total=self.timeout)) as response:
                     if response.status == 200:
                         result = await response.json()
                         return self._extract_response(result, config['name'])
@@ -84,7 +79,6 @@ class AsyncAIAggregator:
             return None
     
     async def _make_request(self, config: Dict[str, Any], prompt: str) -> Optional[str]:
-        """Выполнение запроса к одному API"""
         try:
             # Для GigaChat используем специальный метод
             if config['name'] == 'gigachat':
@@ -97,12 +91,7 @@ class AsyncAIAggregator:
             request_data_str = request_data_str.replace('{prompt}', prompt)
             prepared_data = json.loads(request_data_str)
             
-            async with self.session.post(
-                config['url'], 
-                json=prepared_data, 
-                headers=config.get('headers', {}), 
-                timeout=aiohttp.ClientTimeout(total=self.timeout)
-            ) as response:
+            async with self.session.post(config['url'], json=prepared_data, headers=config.get('headers', {}), timeout=aiohttp.ClientTimeout(total=self.timeout)) as response:
                 if response.status == 200:
                     result = await response.json()
                     return self._extract_response(result, config['name'])
@@ -119,7 +108,7 @@ class AsyncAIAggregator:
             return None
     
     def _extract_response(self, result: Any, api_name: str) -> Optional[str]:
-        """Извлекает текстовый ответ из разных форматов API"""
+        #Извлекает текстовый ответ из разных форматов API
         try:
             if api_name == 'gigachat':
                 return result['choices'][0]['message']['content']
@@ -136,7 +125,7 @@ class AsyncAIAggregator:
             return None
     
     async def get_response(self, prompt: str) -> Dict[str, Any]:
-        """Получение ответа от первой сработавшей нейросети"""
+        #Получение ответа от первой сработавшей нейросети
         if not self.session:
             await self.create_session()
         
@@ -166,11 +155,7 @@ class AsyncAIAggregator:
         
         try:
             # Ожидаем первый успешный ответ
-            done, pending = await asyncio.wait(
-                tasks,
-                return_when=asyncio.FIRST_COMPLETED,
-                timeout=self.timeout
-            )
+            done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED, timeout=self.timeout)
             
             # Обрабатываем результаты
             result = None

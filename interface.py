@@ -10,15 +10,13 @@ class AIClient:
         #Метод для получения ответа на промпт
         async with AsyncAIAggregator(self.configs, self.timeout) as aggregator:
             result = await aggregator.get_response(prompt)
-        
-        
+
         if result['success']:
             return f"{result['response']} (от {result['source']})"
         else:
             return "Извините, не удалось получить ответ от AI-сервисов"
     
     async def close(self):
-        #Закрытие соединений
         async with AsyncAIAggregator(self.configs, self.timeout) as aggregator:
             await aggregator.close_session()
 
