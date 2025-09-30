@@ -112,9 +112,7 @@ class AsyncAIAggregator:
         try:
             if api_name == 'gigachat':
                 return result['choices'][0]['message']['content']
-            elif api_name == 'yandexgpt':
-                return result['result']['alternatives'][0]['message']['text']
-            elif api_name == 'local_ai':
+            elif api_name == 'gpt4free':
                 if 'choices' in result:
                     return result['choices'][0]['message']['content']
                 return str(result)

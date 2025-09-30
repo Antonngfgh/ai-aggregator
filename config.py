@@ -66,30 +66,19 @@ def get_gigachat_config() -> Dict[str, Any]:
         },
         'token_manager': giga_chat_token_manager  # Добавляем менеджер токенов в конфиг
     }
-def get_deepseek_config() -> Dict[str, Any]:
-    token = "sk-ea17135c9403424fab94c784084ee960"
     
+def get_gpt4free_config() -> Dict[str, Any]:
+    """Конфигурация для прямого использования gpt4free (без сервера)"""
     return {
-        'name': 'deepseek',
-        'url': 'https://api.deepseek.com',
+        'name': 'gpt4free_direct',
+        'url': '',
         'headers': {
-            'Authorization': f'Bearer {token}',
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
+            'Content-Type': 'application/json'
         },
         'data': {
-            'model': 'deepseek-chat',
-            'messages': [
-                {
-                    'role': 'user',
-                    'content': '{prompt}'
-                }
-            ],
-            'temperature': 0.7,
-            'max_tokens': 1000,
-            'stream': False
-        },
-        
+            'prompt': '{prompt}',
+            'model': 'gpt-3.5-turbo'
+        }
     }
 
 def get_configs() -> List[Dict[str, Any]]:
@@ -103,13 +92,13 @@ def get_configs() -> List[Dict[str, Any]]:
     except Exception as e:
         print(f"⚠️ Не удалось настроить GigaChat: {e}")
         
-    # Добавляем Deepseek
+    # Добавляем GPT4Free
     """
     try:
-        configs.append(get_deepseek_config())
-        print("✅ Deepseek настроен")
+        configs.append(get_gpt4free_config())
+        print("✅ GPT4Free настроен")
     except Exception as e:
-        print(f"⚠️ Не удалось настроить Deepseek: {e}")
+        print(f"⚠️ Не удалось настроить GPT4Free: {e}")
     """
     
     return configs
